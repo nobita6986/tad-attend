@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
 Route::get('/admin/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
-Route::post('/admin/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:10,1,admin_login'])->name('admin.login');
 Route::post('/admin/logout', [AuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.only'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
