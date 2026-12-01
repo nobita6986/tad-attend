@@ -91,4 +91,28 @@ class AdminViewsTest extends TestCase
             ->assertSee('Tháng này')
             ->assertSee('Tháng trước');
     }
+
+    public function test_device_activation_polling_does_not_throttle_admin_login_from_same_ip(): void
+    {
+        $admin = User::create([
+            'name' => 'Quản trị viên',
+            'email' => 'throttle-admin@example.com',
+            'password' => Hash::make('StrongPass123!'),
+            'is_admin' => true,
+        ]);
+
+        // Simulate mobile kiosk polling /api/v1/devices/activate 12 times on the same branch Wi-Fi IP
+        for ($i = 0; $i < 12; $i++) {
+            $this->postJson('/api/v1/devices/activate', [
+                'hardware_id' => 'IOS-TEST-POLL-0001',
+                'device_model' => 'iPhone',
+            ])->assertStatus(404);
+        }
+
+        // Admin logging in from the exact same IP must NOT hit 429 Too Many Requests
+        $this->post('/admin/login', [
+            'email' => 'throttle-admin@example.com',
+            'password' => 'StrongPass123!',
+        ])->assertRedirect('/admin');
+    }
 }
